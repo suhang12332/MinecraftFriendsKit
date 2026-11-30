@@ -18,8 +18,3 @@ A Swift Package for integrating Minecraft friend lists, presence, and friend pre
 - `MinecraftFriendsFriendListMonitor`: friend list polling
 - `MinecraftFriendsSheetHost`: host callbacks for the friends sheet
 - `MinecraftFriendsPresenceMonitorHost`: host callbacks for presence monitoring
-
-## Requirements
-
-- macOS 14+
-- Swift 6
