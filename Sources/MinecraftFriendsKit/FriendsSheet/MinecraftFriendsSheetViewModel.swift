@@ -79,16 +79,17 @@ public final class MinecraftFriendsSheetViewModel: ObservableObject {
 
         guard let host else { return }
 
-        await loadPreferences()
-        guard !Task.isCancelled else { return }
-
         guard let token = await host.friendsAccessToken(playerId: playerId) else {
             guard epoch == contentEpoch else { return }
+            preferences = nil
             uiData = .empty
             skinTextureURLByUUID = [:]
             return
         }
 
+        guard !Task.isCancelled else { return }
+
+        await loadPreferences(accessToken: token, epoch: epoch)
         guard !Task.isCancelled else { return }
 
         do {
@@ -104,9 +105,6 @@ public final class MinecraftFriendsSheetViewModel: ObservableObject {
         let epoch = contentEpoch
         guard let host else { return }
 
-        isLoadingPreferences = true
-        defer { isLoadingPreferences = false }
-
         guard let token = await host.friendsAccessToken(playerId: playerId) else {
             guard epoch == contentEpoch else { return }
             preferences = nil
@@ -115,8 +113,18 @@ public final class MinecraftFriendsSheetViewModel: ObservableObject {
 
         guard !Task.isCancelled else { return }
 
+        await loadPreferences(accessToken: token, epoch: epoch)
+    }
+
+    /// Loads preferences with an already-resolved access token.
+    private func loadPreferences(accessToken: String, epoch: UInt64) async {
+        guard let host else { return }
+
+        isLoadingPreferences = true
+        defer { isLoadingPreferences = false }
+
         do {
-            let fetched = try await friendsService.fetchFriendAccountPreferences(accessToken: token)
+            let fetched = try await friendsService.fetchFriendAccountPreferences(accessToken: accessToken)
             guard !Task.isCancelled, epoch == contentEpoch else { return }
             preferences = fetched
         } catch {
