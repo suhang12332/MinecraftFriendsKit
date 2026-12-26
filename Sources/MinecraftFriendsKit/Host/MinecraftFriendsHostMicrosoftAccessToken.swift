@@ -26,7 +26,7 @@ public enum MinecraftFriendsHostMicrosoftAccessToken {
         requestedPlayerId: String,
         boundPlayerId: @MainActor @escaping () -> String,
         copyBoundPlayer: @MainActor @escaping () -> Player?,
-        mergeCredentialFromDiskIfNeeded: @MainActor @escaping (inout Player) -> Void,
+        mergeCredentialFromDiskIfNeeded: @MainActor @escaping (inout Player) async -> Void,
         minecraftAccessToken: @MainActor @escaping (Player) -> String,
         refreshPlayerToken: @MainActor @escaping (Player) async throws -> Player,
         persistIfMinecraftAccessTokenChanged: @MainActor @escaping (_ before: Player, _ after: Player) async -> Void,
@@ -36,7 +36,7 @@ public enum MinecraftFriendsHostMicrosoftAccessToken {
     ) async -> String? {
         guard boundPlayerId() == requestedPlayerId else { return nil }
         guard var resolved = copyBoundPlayer() else { return nil }
-        mergeCredentialFromDiskIfNeeded(&resolved)
+        await mergeCredentialFromDiskIfNeeded(&resolved)
         guard !minecraftAccessToken(resolved).isEmpty else {
             onMissingMinecraftAccessToken()
             return nil
